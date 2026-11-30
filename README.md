@@ -98,9 +98,31 @@ When a syslog transport is active it replaces these with `winston.config.syslog.
 * **`level`** — overridden by the `LOG_LEVEL` environment variable.
 * **`external.console`** — adds a `winston.transports.Console` fixed at `info`.
 * **`external.type`** — matched against each registered transport's `type`. Only `syslog` ships with this package. A type that matches nothing is silently ignored; a type that matches but fails to build throws `Invalid transport '<type>'`.
-* **`external.options`** — passed straight to the transport. The syslog transport defaults to `{ protocol: 'udp4' }` when omitted.
+* **`external.options`** — passed straight to the transport. The syslog transport defaults to `{ protocol: 'udp4' }` when omitted. UDP syslog is unencrypted and unauthenticated: use it only for a collector on the same host or a trusted network, and set `"protocol": "tls4"` (with the collector's `host` and `port`) for anything remote.
 
 **With no `external` block at all, `configLoggingExternal` defaults to `{ console: false }` — no transports, so nothing is logged.** Set `external.console` to `true` for local development.
+
+### Redaction
+
+Every data object, error and exception handed to the logger is copied with sensitive fields replaced by `[redacted]` before it reaches winston and its transports. Fields match by name, ignoring case, at any depth (inside arrays too). Cycles print as `[circular]`, and anything deeper than 10 levels as `[truncated]`. Message strings are not changed.
+
+The default fields: `authorization`, `proxy-authorization`, `cookie`, `set-cookie`, `x-api-key`, `apiKey`, `api_key`, `token`, `accessToken`, `access_token`, `refreshToken`, `refresh_token`, `idToken`, `id_token`, `password`, `passwd`, `secret`, `clientSecret`, `client_secret`, `privateKey`, `private_key`.
+
+```json
+{
+    "app": {
+        "logging": {
+            "redact": {
+                "add": [ "email" ],
+                "enabled": true
+            }
+        }
+    }
+}
+```
+
+* **`redact.add`**: extra field names to redact, such as `email`. Personal data is not redacted by default.
+* **`redact.enabled`**: `false` turns redaction off, for local debugging only.
 
 ## Wiring it up
 

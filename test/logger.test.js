@@ -160,12 +160,18 @@ describe('exception', () => {
 	it('logs the exception message at error level', () => {
 		service.exception('C', 'm', new Error('boom'), 'cid');
 		assert.equal(logged[0].level, 'error');
-		assert.equal(logged[0].message, 'boom');
+		assert.equal(logged[0].message, '(cid) C.m: boom');
 	});
 
 	it('marks a client exception', () => {
 		service.exception2(new Error('boom'), 'cid', true);
-		assert.equal(logged[0].message, 'CLIENT: boom');
+		assert.equal(logged[0].message, '(cid) CLIENT: boom');
+	});
+
+	it('does not throw on a missing exception', () => {
+		assert.doesNotThrow(() => service.exception('C', 'm', null, 'cid'));
+		assert.doesNotThrow(() => service.exception2(undefined, 'cid'));
+		assert.equal(logged[0].message, '(cid) C.m: ');
 	});
 });
 
@@ -201,5 +207,15 @@ describe('syslog transport', () => {
 		assert.equal(added, 0);
 		assert.equal(results.transport.port, 5140);
 		assert.equal(results.levels, winston.config.syslog.levels);
+	});
+});
+
+describe('redaction', () => {
+	it('redacts credentials in the data handed to winston', () => {
+		service.info('C', 'm', 'msg', { password: 'p', id: 1 }, 'cid');
+		service.exception('C', 'm', Object.assign(new Error('boom'), { token: 't' }), 'cid');
+		assert.deepEqual(logged[0].meta, { password: '[redacted]', id: 1 });
+		assert.equal(logged[1].data.token, '[redacted]');
+		assert.equal(logged[1].data.message, 'boom');
 	});
 });
