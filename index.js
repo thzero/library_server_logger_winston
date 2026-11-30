@@ -1,5 +1,6 @@
 import winston from 'winston';
 
+import { redactor } from './redact.js';
 import SyslogTransprt from './transports/syslog.js';
 
 import Service from '@thzero/library_server/service/index.js';
@@ -17,9 +18,13 @@ class LoggerService extends Service {
 		this._transportConfig = null;
 
 		this._transportConfigs.push(new SyslogTransprt());
+
+		this._redact = redactor(null);
 	}
 
 	async initLogger(logLevel, prettify, configLogging, transports) {
+		this._redact = redactor(configLogging ? configLogging.redact : null);
+
 		if (transports && Array.isArray(transports)) {
 			for (const transport of transports)
 				this._transports.push(transport);
@@ -84,7 +89,7 @@ class LoggerService extends Service {
 		this._log.log({
 			level: level,
 			message: this._format(clazz, method, message, correlationId, isClient),
-			meta: data
+			meta: this._redact(data)
 		});
 	}
 
@@ -97,7 +102,7 @@ class LoggerService extends Service {
 		this._log.log({
 			level: level,
 			message: this._format(null, null, message, correlationId, isClient),
-			meta: data
+			meta: this._redact(data)
 		});
 	}
 
@@ -110,7 +115,7 @@ class LoggerService extends Service {
 		this._log.log({
 			level: level,
 			message: this._format(clazz, method, message, correlationId, isClient),
-			meta: data
+			meta: this._redact(data)
 		});
 	}
 
@@ -123,7 +128,7 @@ class LoggerService extends Service {
 		this._log.log({
 			level: level,
 			message: this._format(null, null, message, correlationId, isClient),
-			meta: data
+			meta: this._redact(data)
 		});
 	}
 
@@ -135,8 +140,8 @@ class LoggerService extends Service {
 		ex = (ex === undefined ? null : ex);
 		this._log.log({
 			level: level,
-			message: ((isClient ? CLIENT_PREFIX : '') + ex.message),
-			data: ex
+			message: this._format(clazz, method, ex ? ex.message : null, correlationId, isClient),
+			data: this._redact(ex)
 		});
 	}
 
@@ -148,8 +153,8 @@ class LoggerService extends Service {
 		ex = (ex === undefined ? null : ex);
 		this._log.log({
 			level: level,
-			message: ((isClient ? CLIENT_PREFIX : '') + ex.message),
-			data: ex
+			message: this._format(null, null, ex ? ex.message : null, correlationId, isClient),
+			data: this._redact(ex)
 		});
 	}
 
@@ -162,7 +167,7 @@ class LoggerService extends Service {
 		this._log.log({
 			level: level,
 			message: this._format(clazz, method, message, correlationId, isClient),
-			meta: data
+			meta: this._redact(data)
 		});
 	}
 
@@ -175,7 +180,7 @@ class LoggerService extends Service {
 		this._log.log({
 			level: level,
 			message: this._format(null, null, message, correlationId, isClient),
-			meta: data
+			meta: this._redact(data)
 		});
 	}
 
@@ -188,7 +193,7 @@ class LoggerService extends Service {
 		this._log.log({
 			level: level,
 			message: this._format(clazz, method, message, correlationId, isClient),
-			meta: data
+			meta: this._redact(data)
 		});
 	}
 
@@ -201,7 +206,7 @@ class LoggerService extends Service {
 		this._log.log({
 			level: level,
 			message: this._format(null, null, message, correlationId, isClient),
-			meta: data
+			meta: this._redact(data)
 		});
 	}
 
@@ -214,7 +219,7 @@ class LoggerService extends Service {
 		this._log.log({
 			level: level,
 			message: this._format(clazz, method, message, correlationId, isClient),
-			meta: data
+			meta: this._redact(data)
 		});
 	}
 
@@ -227,7 +232,7 @@ class LoggerService extends Service {
 		this._log.log({
 			level: level,
 			message: this._format(null, null, message, correlationId, isClient),
-			meta: data
+			meta: this._redact(data)
 		});
 	}
 
@@ -240,7 +245,7 @@ class LoggerService extends Service {
 		this._log.log({
 			level: level,
 			message: this._format(clazz, method, message, correlationId, isClient),
-			meta: data
+			meta: this._redact(data)
 		});
 	}
 
@@ -253,7 +258,7 @@ class LoggerService extends Service {
 		this._log.log({
 			level: level,
 			message: this._format(null, null, message, correlationId, isClient),
-			meta: data
+			meta: this._redact(data)
 		});
 	}
 
